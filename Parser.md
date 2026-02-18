@@ -40,10 +40,40 @@ The grammar matches:
 
 When this pattern matches, it calls a helper function to create a BOLD AST node.
 
-**Note (current understanding)**
-I haven’t fully studied how PeggyJS works internally yet. For now, my focus is on understanding:
+***
 
-* how the grammar rules are written, and
-* how they call helper functions to construct the AST
+### Digging Deeper: The "Secret" Global State
+Okay, so I looked closer at `grammar.pegjs` and found something... interesting.
+I was expecting just simple pattern matching, but I saw this block at the top of the file:
+```js
+let skipBold = false;
+let skipItalic = false;
+let skipStrikethrough = false;
+// ... and more skips
 
-Once this part is clear, I can then dig deeper into how PeggyJS handles parsing internally.
+```
+
+Wait, global variables in a parser? :\
+
+It turns out PeggyJS is being used in a stateful way. When the parser enters a Bold block, it sets `skipBold = true`.
+
+Why? To prevent "Bold inside Bold". If I type `**bold **bold** bold**`, the parser needs to know "I am already inside a bold block, so don't start another one".
+
+The rule looks kind of like this:
+
+```js
+MaybeBold = 
+  // 1. Check if we are allowed to parse bold
+  & { return !skipBold; } 
+  // 2. Set the flag to TRUE (We are entering bold!)
+  & { skipBold = true; return true; } 
+  // 3. Actually parse the content
+  (
+     text:Bold { 
+        skipBold = false; // 4. Reset flag when done
+        return text; 
+     }
+  )
+```
+
+**The Catch**: This "hack" makes the grammar context-sensitive. Code parsers usually love "Memoization" (caching results so they don't do work twice). But because the result of MaybeBold depends on this invisible skipBold variable, the parser can't easily cache things. It often has to re-parse text multiple times. This is likely a big performance bottleneck! :)
