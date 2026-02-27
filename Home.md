@@ -1,4 +1,4 @@
-### Welcome to the Rocket.Chat wiki!
+### Welcome to the Rocket.Chat wiki! :)
 
 This is my personal space for documenting my journey through the `Rocket.Chat` codebase. Not an official guide, just honest notes from someone actually digging through the code.
 I am mainly focusing on two areas right now how message **parsing works** and how **background jobs** are scheduled. 
