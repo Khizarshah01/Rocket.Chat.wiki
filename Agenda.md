@@ -1,1 +1,1 @@
-intial... :)
+This is my personal understanding of how Agenda works in `Rocket.Chat`. It might be wrong in places or oversimplified. so do not treat this as official docs. The best way to truly understand is always to read the codebase and official docs yourself. This is just me exploring and writing like a real open sourcer do :)
