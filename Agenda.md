@@ -1,6 +1,6 @@
 This is my personal understanding of how Agenda works in `Rocket.Chat`. It might be wrong in places or oversimplified. so do not treat this as official docs. The best way to truly understand is always to read the codebase and official docs yourself. 
 
-#### This is just me exploring and writing like a real open sourcer do :)
+> This is just me exploring and writing like a real open sourcer do :)
 
 
 ***
@@ -27,15 +27,15 @@ you might think. nodejs already has `setInterval`, why not just use that? I thou
 
 so think of Agenda like a global `setInterval`: instead of living in one nodejs process, it lives in `MongoDB`. So it survives restarts, works across multiple servers without conflicts, and keeps a history of everything that ran.
 
-### **Layer 1:  The Engine** `packages/agenda`
+**Layer 1:  The Engine** `packages/agenda`
 
 this is the forked Agenda library itself. the raw core where everything actually happens, job definitions, scheduling logic, polling MongoDB every, and executing jobs on time. 
 
-### **Layer 2:  The Wrapper** `packages/cron`
+**Layer 2:  The Wrapper** `packages/cron`
 
 Rocket.Chat built this themselves on top of the engine. I think the main purpose is to make Agenda easier to use inside Rocket.Chat. Instead of every feature dealing with raw Agenda complexity, they just use this wrapper. It also automatically records history every time a job runs or fails.
 
-### **Layer 3: The Actual Jobs** `apps/meteor/server/cron`
+**Layer 3: The Actual Jobs** `apps/meteor/server/cron`
 
 This is the part closest to the actual features of rocketChat. These are just files that register their background tasks. they don't care about MongoDB, locking, or how Agenda works internally. They just say, "hey run this task every hour" and pass it to the wrapper. that's it, their job is done.
 things like cleaning up file uploads, processing video conferences, all of them live here, and just register themselves.
