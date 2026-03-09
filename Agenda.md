@@ -49,4 +49,21 @@ Layer 2 = the waiter (takes orders and brings food)
 Layer 3 = the customers (just place their order and wait)
 ```
 
+## How Data is Stored: The Dual Collections
+
+While exploring the database models, i found that the scheduling system splits its data across two distinct MongoDB collections, linked together by the job `name`.
+
+1. rocketchat_cron : This collection is managed natively by the Agenda engine. It acts as the source of truth for what a job is and when it should run next.
+ - Key fields: `name`, `nextRunAt`, `repeatInterval`, and `lockedAt`.
+ - The Locking Mechanism: To solve the multi-server concurrency issue, Agenda uses the `lockedAt` field. When a server picks up a job, it atomically sets `lockedAt`. Other servers see this lock and ignore the job until it finishes.
+
+2. rocketchat_cron_history : This collection is managed entirely by Rocket.Chat custom Layer 2 Wrapper (packages/cron). Agenda itself doesn't keep a permanent history of every execution, so Rocket.Chat built this collection to maintain an audit trail.
+
+- Key fields: `name`, `intendedAt`, `startedAt`, `finishedAt`, and `error`.
+- Status is Derived, Not Stored: Interestingly, there is no single status: "failed" field in the database. A job status has to be deduced logically from the timestamps:
+
+      > If error exists = Failed
+      > If finishedAt exists = Success
+      > If neither exist but the record is there = Running
+
 # I will add more details once I go more deep dive :)
